@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Canteen Queue - Customer</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container light-theme" id="app">
+        <!-- Login Panel -->
+        <div id="loginPanel" class="login-panel">
+            <div class="login-card">
+                <h1><i class="fas fa-utensils"></i> Canteen Queue</h1>
+                <h2>Customer Login</h2>
+                <form id="loginForm">
+                    <input type="text" id="loginUsername" placeholder="Username" required>
+                    <input type="password" id="loginPassword" placeholder="Password" required>
+                    <button type="submit" class="login-btn">Login</button>
+                    <button type="button" class="register-btn" onclick="showRegister()">Register</button>
+                    <a href="admin.html" class="admin-login-btn">Login as Admin</a>
+                </form>
+                <p id="loginError" class="error-msg"></p>
+            </div>
+        </div>
+
+        <!-- Register Panel -->
+        <div id="registerPanel" class="login-panel" style="display:none;">
+            <div class="login-card">
+                <h1><i class="fas fa-utensils"></i> Canteen Queue</h1>
+                <h2>Create Account</h2>
+                <form id="registerForm">
+                    <input type="text" id="regUsername" placeholder="Username" required>
+                    <input type="email" id="regEmail" placeholder="Email" required>
+                    <input type="password" id="regPassword" placeholder="Password" required>
+                    <button type="submit" class="login-btn">Register</button>
+                    <button type="button" class="register-btn" onclick="showLogin()">Back to Login</button>
+                </form>
+                <p id="registerError" class="error-msg"></p>
+            </div>
+        </div>
+
+        <!-- Main App (Hidden until logged in) -->
+        <div id="mainApp" style="display:none;">
+            <!-- Theme Toggle -->
+            <div class="theme-toggle">
+                <i class="fas fa-moon" id="themeBtn"></i>
+            </div>
+
+            <!-- Header -->
+            <header class="header">
+                <div>
+                    <h1><i class="fas fa-utensils"></i> Canteen Queue System</h1>
+                    <p id="userWelcome">Welcome, <span id="userNameDisplay">User</span></p>
+                </div>
+                <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </header>
+
+            <div class="live-status" id="liveStatus">
+                <span>Current Token: <strong id="currentToken">--</strong></span>
+            </div>
+
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="menu">Menu 🌮</button>
+                <button class="tab-btn" data-tab="status">Status & Queue 🛎️</button>
+                <button class="tab-btn" data-tab="orders">My Orders 🥡</button>
+            </div>
+
+            <!-- Menu Tab -->
+            <div id="menu" class="tab-content active">
+                <div class="order-section">
+                    <div class="customer-info">
+                        <input type="text" id="customerName" placeholder="👤 Your Name" required>
+                    </div>
+
+                    <!-- Mood & Engagement Panel -->
+                    <div id="moodPanel" style="margin-bottom: 24px; padding: 4px; background: rgba(108,77,255,0.03); border-radius: 16px; border: 1px solid var(--border);">
+                        <!-- Funny Hunger Level Meter -->
+                        <div id="hungerMeterSection" style="padding:12px; display:flex; align-items:center; justify-content:center; gap:10px; animation: bounceIn 0.8s ease;">
+                            <span id="hungerEmoji" style="font-size:24px;"></span>
+                            <div style="font-weight:700; font-size:14px; color:var(--text-primary);">Hunger Level: <span id="hungerText" style="color:var(--accent);">Calculating...</span></div>
+                        </div>
+
+                        <!-- Random food joke section -->
+                        <div id="foodJokeSection" style="padding:15px; border-top:1px solid var(--border); font-style:italic; font-size:13px; color:var(--text-secondary); text-align:center; animation: fadeIn 1s ease;">
+                        </div>
+                    </div>
+
+                    <!-- Smart Queue Warning Banner -->
+                    <div id="queueWarningBanner"
+                        style="display:none; margin-bottom:24px; padding:14px 18px; border-radius:12px; font-weight:600; font-size:14px; text-align:center; animation: fadeIn 0.4s ease;">
+                    </div>
+
+                    <div class="search-bar-container">
+                        <input type="text" id="menuSearch" placeholder="Search for food items...">
+                        <i class="fas fa-search search-icon"></i>
+                    </div>
+
+                    <!-- Today's Special Banner -->
+                    <div id="todaySpecialSection"
+                        style="display:none; margin-bottom:20px; border-radius:16px; overflow:hidden; animation: fadeIn 0.4s ease;">
+                        <div id="todaySpecialCard" style="
+                            padding: 20px 24px;
+                            background: linear-gradient(135deg, #f5a623 0%, #e8650a 100%);
+                            color: #fff;
+                            display: flex; align-items: center; gap: 18px;
+                            box-shadow: 0 6px 20px rgba(245,166,35,0.35);
+                        ">
+                            <div style="font-size: 46px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));">&#11088;</div>
+                            <div style="flex:1;">
+                                <div
+                                    style="font-size:11px; letter-spacing:2px; text-transform:uppercase; opacity:0.85; margin-bottom:4px;">
+                                    Today's Special</div>
+                                <div id="todaySpecialName" style="font-size:22px; font-weight:800; margin-bottom:2px;">
+                                </div>
+                                <div id="todaySpecialPrice" style="font-size:15px; opacity:0.9;"></div>
+                            </div>
+                            <button id="addSpecialToCart" style="
+                                background:#fff; color:#e8650a;
+                                border:none; border-radius:25px;
+                                padding: 10px 20px; font-weight:800;
+                                font-size:14px; cursor:pointer;
+                                box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+                                transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.05)'"
+                                onmouseout="this.style.transform='scale(1)'">+ Add to Cart</button>
+                        </div>
+                    </div>
+
+                    <!-- Category Filters -->
+                    <div id="categoryTabs"
+                        style="display: flex; gap: 10px; overflow-x: auto; margin-bottom: 20px; padding-bottom: 5px;">
+                        <!-- Category tabs loaded dynamically -->
+                    </div>
+
+                    <!-- Top Items Section -->
+                    <div id="topItemsSection" style="display: none; margin-bottom: 20px;">
+                        <h3 style="margin-bottom: 10px; color: var(--accent);">🔥 Yesterday's Top 3</h3>
+                        <div id="topItemsContainer"
+                            style="display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px;">
+                            <!-- Top items loaded dynamically -->
+                        </div>
+                    </div>
+
+
+
+                    <!-- Smart Suggestion Panel -->
+                    <div id="suggestionPanel"
+                        style="display:none; margin-bottom:20px; padding:16px; background:var(--bg-primary); border:2px solid var(--accent); border-radius:14px; box-shadow:0 8px 24px rgba(108,77,255,0.15); animation: fadeIn 0.3s ease;">
+                        <!-- Suggestions populated by JS -->
+                    </div>
+
+                    <div class="menu-grid" id="menuGrid">
+                        <!-- Menu items loaded dynamically -->
+                    </div>
+
+                    <!-- Combo Builder Section -->
+                    <div id="comboBuilderSection" style="margin-bottom:20px; padding:16px; background:linear-gradient(135deg, var(--bg-secondary), var(--bg-primary)); border:2px dashed var(--accent); border-radius:14px; box-shadow:0 4px 12px rgba(0,0,0,0.05);">
+                        <h3 style="margin-bottom: 8px; font-size: 16px; color: var(--accent);"><i class="fas fa-hamburger"></i> Build Your Combo</h3>
+                        <p style="font-size:12px; color:var(--text-secondary); margin-bottom:14px;">Select a Main, Side, and Drink.</p>
+                        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+                            <select id="comboMain" onchange="customer.updateComboTotal()" style="flex:1; min-width:120px; padding:8px; border-radius:6px; border:1px solid var(--border); background:var(--bg-primary); color:var(--text-primary);">
+                                <option value="">Select Main...</option>
+                            </select>
+                            <select id="comboSide" onchange="customer.updateComboTotal()" style="flex:1; min-width:120px; padding:8px; border-radius:6px; border:1px solid var(--border); background:var(--bg-primary); color:var(--text-primary);">
+                                <option value="">Select Side...</option>
+                            </select>
+                            <select id="comboDrink" onchange="customer.updateComboTotal()" style="flex:1; min-width:120px; padding:8px; border-radius:6px; border:1px solid var(--border); background:var(--bg-primary); color:var(--text-primary);">
+                                <option value="">Select Drink...</option>
+                            </select>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <div style="font-weight:800; font-size:16px;">Combo Total: <span id="comboTotal" style="color:var(--accent);">₹0</span></div>
+                            <button id="addComboBtn" onclick="customer.addComboToCart()" style="padding:8px 16px; border:none; background:var(--accent); color:#fff; border-radius:8px; font-weight:700; cursor:pointer; box-shadow:0 3px 8px rgba(108,77,255,0.3); transition:transform 0.2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">Add to Cart</button>
+                        </div>
+                    </div>
+
+                    <div class="slot-selection" style="margin-bottom: 20px; text-align: center;">
+                        <div class="customer-info">
+                            <select id="slotSelect"
+                                style="width: 100%; padding: 15px; border-radius: 12px; margin-bottom: 20px; font-size: 16px;">
+                                <option value="Instant">-- Order Now (Instant) ⚡ --</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="cart-summary">
+                        <h3>Total Amount 💰</h3>
+                        <div id="totalAmount" style="font-size: 2em; font-weight: bold; margin: 10px 0;">₹0.00</div>
+
+                        <!-- Faculty Order Toggle -->
+                        <div id="facultyToggleCard" style="
+                           margin: 12px 0 16px; padding: 12px 16px;
+                           border-radius: 12px; border: 2px solid var(--border);
+                           display: flex; align-items: center; gap: 12px;
+                           cursor: pointer; transition: all 0.3s;
+                           background: var(--bg-secondary);" onclick="customer.toggleFacultyOrder()">
+                            <span style="font-size: 22px;">&#127979;</span>
+                            <div style="flex:1; text-align:left;">
+                                <div style="font-weight: 700; font-size: 14px;">Faculty Order</div>
+                                <div style="font-size: 11px; color: var(--text-secondary);">Faculty orders get priority
+                                    in queue</div>
+                            </div>
+                            <div id="facultyToggleSwitch" style="
+                                width: 44px; height: 24px; border-radius: 12px;
+                                background: var(--border); position: relative; transition: 0.3s;">
+                                <div id="facultyToggleThumb" style="
+                                    width: 20px; height: 20px; border-radius: 50%;
+                                    background: #fff; position: absolute;
+                                    top: 2px; left: 2px; transition: 0.3s;
+                                    box-shadow: 0 1px 4px rgba(0,0,0,0.2);"></div>
+                            </div>
+                        </div>
+
+                        <button class="generate-btn" id="generateToken" disabled>
+                            Generate Token 🎟️
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Queue Tab -->
+            <div id="queue" class="tab-content">
+                <div class="queue-display">
+                    <div class="current-serving">
+                        <h3>Now Serving</h3>
+                        <div class="token-card large" id="nowServing">
+                            Token <span id="nowTokenNum">--</span>
+                        </div>
+                    </div>
+                    <div class="next-tokens">
+                        <h3>Next Tokens</h3>
+                        <div id="nextTokens">
+                            <!-- Next 3 tokens -->
+                        </div>
+                    </div>
+                    <!-- Today's Queue Progress -->
+                    <div style="margin: 20px 0; padding: 16px; background: var(--bg-primary); border-radius: 12px; border: 1.5px solid var(--border);">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:10px;">
+                            <div>
+                                <h4 style="margin:0; font-size:14px; color:var(--text-secondary);">Day's Progress 📈</h4>
+                                <div style="font-size:18px; font-weight:800; color:var(--accent);" id="queueProgressText">0% Complete</div>
+                            </div>
+                            <div style="text-align:right; font-size:12px; color:var(--text-secondary);" id="queueProgressDetail">0/0 Orders</div>
+                        </div>
+                        <div style="width:100%; height:10px; background:var(--bg-secondary); border-radius:5px; overflow:hidden;">
+                            <div id="queueProgressBar" style="width:0%; height:100%; background:linear-gradient(90deg, var(--accent), #27ae60); transition: width 1s ease;"></div>
+                        </div>
+                    </div>
+                    <div class="queue-stats">
+                        <div class="stat-card">
+                            <div class="stat-number" id="queueLength">--</div>
+                            <div>In Queue</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="waitTime">-- min</div>
+                            <div>Avg Wait</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status Tab -->
+            <div id="status" class="tab-content">
+                <div class="status-section" id="orderStatus">
+                    <p>No active order. Generate a token first!</p>
+                </div>
+            </div>
+
+            <!-- My Orders Tab -->
+            <div id="orders" class="tab-content">
+                <div class="order-history-section">
+                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
+                        <h3 style="margin:0;">🥡 My Orders</h3>
+                        <button onclick="customer.loadOrderHistory()" style="
+                            background:var(--accent); color:#fff; border:none;
+                            border-radius:20px; padding:6px 14px; font-size:12px;
+                            cursor:pointer; font-weight:700;">🔄 Refresh</button>
+                    </div>
+                    <div id="orderHistoryList">
+                        <!-- Order history items will be loaded here -->
+                    </div>
+                </div>
+            </div>
+            <!-- Student Leaderboard Section -->
+            <div id="studentLeaderboardSection" style="display: none; margin-top: 30px; margin-bottom: 20px; padding: 20px; background: var(--bg-secondary); border-radius: 12px; box-shadow: var(--shadow);">
+                <h3 style="margin-bottom: 15px; color: #27ae60; text-align: center;">🏆 Top 3 Loyal Students</h3>
+                <div id="studentLeaderboardContainer"
+                    style="display: flex; gap: 15px; overflow-x: auto; padding-bottom: 10px; justify-content: center;">
+                    <!-- Leaderboard loaded dynamically -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Dynamic Price Display Bar -->
+    <div id="floatingCartBar" style="
+        position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+        width: 90%; max-width: 400px;
+        background: linear-gradient(135deg, var(--accent), #9b30ff);
+        color: #fff; padding: 12px 20px; border-radius: 30px;
+        box-shadow: 0 10px 25px rgba(108,77,255,0.4);
+        display: none; align-items: center; justify-content: space-between;
+        z-index: 1500; transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    ">
+        <div style="display:flex; flex-direction:column;">
+            <span style="font-size:11px; text-transform:uppercase; letter-spacing:1px; opacity:0.9;">Total Price</span>
+            <span id="floatingTotalAmount" style="font-size:20px; font-weight:800;">₹0.00</span>
+        </div>
+        <button onclick="document.querySelector('.cart-summary').scrollIntoView({behavior: 'smooth'})" style="
+            background: #fff; color: var(--accent); border: none;
+            padding: 8px 16px; border-radius: 20px; font-weight: 700;
+            cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        ">View Cart 🛒</button>
+    </div>
+
+    <!-- Notification Modal -->
+    <div class="notification-modal" id="notificationModal">
+        <div class="notification-content">
+            <i class="fas fa-bell"></i>
+            <div id="notificationText"></div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="auth.js"></script>
+    <script src="script.js"></script>
+
+    <!-- Token Celebration Overlay -->
+    <div id="celebrationOverlay" class="celebration-overlay">
+        <div id="confettiContainer"></div>
+        <div class="celebration-content">
+            <h1 style="font-size: 40px;">🎉 Token Generated! 🎉</h1>
+            <div id="celebrationTokenDisplay" class="celebration-token">--</div>
+            <p style="font-size: 18px; opacity: 0.9;">Your delicious order is being processed!</p>
+            <button onclick="document.getElementById('celebrationOverlay').style.display='none'" style="
+                margin-top: 30px; padding: 12px 30px; border: none;
+                background: #fff; color: var(--accent); border-radius: 30px;
+                font-weight: 800; cursor: pointer; box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            ">Great! 👍</button>
+        </div>
+    </div>
+</body>
+
+</html>

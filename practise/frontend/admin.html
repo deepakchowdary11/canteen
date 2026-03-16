@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Canteen Queue - Admin Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div class="container light-theme admin-container" id="adminApp">
+        <!-- Admin Login Panel -->
+        <div id="adminLoginPanel" class="login-panel">
+            <div class="login-card">
+                <h1>👑<i class="fas fa-shield-alt"></i> Admin Login</h1>
+                <h2>Royal Canteen Management 🍽️</h2>
+                <form id="adminLoginForm">
+                    <input type="text" id="adminUsername" placeholder="Admin Username" required>
+                    <input type="password" id="adminPassword" placeholder="Admin Password" required>
+                    <button type="submit" class="login-btn">Login as Admin</button>
+                    <p style="margin-top: 10px; text-align: center;">
+                        <a href="/" style="color: #7c5cff; text-decoration: none;">Customer Login</a>
+                    </p>
+                </form>
+                <p id="adminLoginError" class="error-msg"></p>
+            </div>
+        </div>
+
+        <!-- Main Admin Dashboard (Hidden until logged in) -->
+        <div id="adminDashboard" style="display:none;">
+            <!-- Theme Toggle -->
+            <div class="theme-toggle">
+                <i class="fas fa-moon" id="adminThemeBtn"></i>
+            </div>
+
+            <!-- Header -->
+            <header class="admin-header">
+                <div>
+                    <h1>👑 <i class="fas fa-tachometer-alt"></i> Admin Dashboard</h1>
+                    <p id="adminWelcome">Welcome, <span id="adminNameDisplay">Admin</span></p>
+                </div>
+                <button class="logout-btn" onclick="adminLogout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </header>
+
+            <!-- Stats Row -->
+            <div class="stats-row">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalOrders">0</div>
+                    <div>Total Orders 📦</div>
+                </div>
+                <div class="stat-card revenue">
+                    <div class="stat-number" id="totalRevenue">₹0</div>
+                    <div>Today Revenue 💰</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="currentQueue">0</div>
+                    <div>Current Queue 🛎️</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="avgWaitTime">0 min</div>
+                    <div>Avg Wait Time ⏳</div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #6a0dad, #9b30ff);">
+                    <div class="stat-number" style="font-size: 1.1rem;" id="mostSellingItem">--</div>
+                    <div>🏆 Most Selling Item</div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #b5460a, #e87635);">
+                    <div class="stat-number" id="peakOrderTime">--</div>
+                    <div>⏰ Peak Order Time</div>
+                </div>
+                <div class="stat-card" id="rushIndicatorCard" style="background: linear-gradient(135deg, #27ae60, #2ecc71);">
+                    <div class="stat-number" id="rushLevelBadge" style="font-size: 1.1rem;">Low</div>
+                    <div>🚦 Rush Indicator</div>
+                </div>
+            </div>
+
+            <!-- Main Dashboard -->
+            <div class="dashboard-grid">
+                <!-- Queue Control -->
+                <div class="panel queue-control">
+                    <h3><i class="fas fa-list"></i> Live Queue 🛎️</h3>
+                    <div class="control-buttons">
+                        <button class="control-btn" id="nextToken">
+                            <i class="fas fa-forward"></i> Next Token
+                        </button>
+                        <button class="control-btn danger" id="skipToken">
+                            <i class="fas fa-skip-forward"></i> Skip Token
+                        </button>
+                    </div>
+                    <div class="queue-list" id="adminQueueList">
+                        <!-- Queue items -->
+                    </div>
+                </div>
+
+                <!-- Analytics Charts -->
+                <div class="panel analytics">
+                    <h3><i class="fas fa-chart-bar"></i> Rush Hour Analytics</h3>
+                    <div class="chart-container">
+                        <canvas id="rushHourChart"></canvas>
+                    </div>
+                    <div class="peak-info">
+                        <div>Peak Hour: <span id="peakHour">--</span></div>
+                        <div>Least Busy: <span id="leastBusy">--</span></div>
+                    </div>
+                </div>
+
+                <!-- Menu Management -->
+                <div class="panel menu-management">
+                    <h3><i class="fas fa-tags"></i> Category Management 🏷️</h3>
+                    <div id="addCategorySection" class="add-item-section" style="margin-bottom:20px;">
+                        <h4>Add New Category</h4>
+                        <input type="text" id="newCategoryName" placeholder="Category Name (e.g. Desserts)" />
+                        <input type="text" id="newCategoryIcon" placeholder="Icon (Emoji)" style="width: 100px;" />
+                        <button id="addCategoryBtn" class="control-btn" style="width: auto; padding: 10px 20px;">Add
+                            Category</button>
+                    </div>
+
+                    <h3><i class="fas fa-utensils"></i> Menu Management 📋</h3>
+
+                    <!-- Low Stock Alert Panel -->
+                    <div id="lowStockPanel" style="display:none; margin-bottom:16px; border-radius:12px; overflow:hidden; animation: fadeIn 0.4s ease;">
+                        <div style="background:linear-gradient(135deg,#e74c3c,#c0392b); color:#fff; padding:12px 18px; display:flex; align-items:center; justify-content:space-between; gap:12px;">
+                            <div style="display:flex; align-items:center; gap:10px; font-weight:700; font-size:14px;">
+                                <span style="font-size:20px;">⚠️</span>
+                                <span id="lowStockTitle">Low Stock Alert</span>
+                            </div>
+                            <button onclick="document.getElementById('lowStockPanel').style.display='none'"
+                                style="background:rgba(255,255,255,0.2); border:none; color:#fff; border-radius:50%; width:24px; height:24px; font-size:14px; cursor:pointer; line-height:1;">✕</button>
+                        </div>
+                        <div id="lowStockList" style="background:#fff3f3; padding:12px 18px; display:flex; flex-wrap:wrap; gap:10px;">
+                            <!-- Low stock items loaded here -->
+                        </div>
+                    </div>
+
+                    <div id="addItemSection" class="add-item-section" style="margin-bottom:20px;">
+                        <h4>Add New Item</h4>
+                        <input type="text" id="newItemName" placeholder="Name" />
+                        <input type="number" id="newItemPrice" placeholder="Price" />
+                        <select id="newItemCategory"
+                            style="padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-secondary); color: var(--text-primary);">
+                            <option value="">Select Category...</option>
+                        </select>
+                        <input type="number" id="newItemStock" placeholder="Stock Quantity" value="0" />
+                        <input type="number" id="newItemPrepTime" placeholder="Prep Time (mins)" value="5" />
+                        <input type="url" id="newItemImageUrl" placeholder="Image URL (optional)" style="width:100%;" />
+                        <label><input type="checkbox" id="newItemAvailable" checked /> Available</label>
+                        <button id="addMenuItemBtn" class="control-btn">Add Item</button>
+                        <p id="addItemError" class="error-msg"></p>
+                    </div>
+                    <div id="menuManagement">
+                        <!-- Menu items -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Ratings & Feedback section -->
+            <div class="panel ratings" style="margin-top: 20px;">
+                <h3><i class="fas fa-star" style="color:#f5a623;"></i> Recent Ratings & Feedback</h3>
+                <div id="ratingsList" style="display:flex; flex-direction:column; gap:10px; max-height: 400px; overflow-y: auto;">
+                    <!-- Ratings will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Modal -->
+    <div class="notification-modal" id="notificationModal">
+        <div class="notification-content">
+            <i class="fas fa-bell"></i>
+            <div id="notificationText"></div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="admin-auth.js"></script>
+    <script src="admin.js"></script>
+</body>
+
+</html>

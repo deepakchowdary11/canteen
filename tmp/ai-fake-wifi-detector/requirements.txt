@@ -1,0 +1,10 @@
+scapy
+pywifi
+pandas
+numpy
+streamlit
+flask
+requests
+pytest
+pytest-cov
+logging

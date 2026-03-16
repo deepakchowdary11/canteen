@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Based Fake WiFi Access Point Detector</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <header>
+        <h1>Fake WiFi Access Point Detection Dashboard</h1>
+    </header>
+    <main>
+        <section id="network-data">
+            <h2>Detected Networks</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>SSID</th>
+                        <th>BSSID</th>
+                        <th>Signal Strength</th>
+                        <th>Security Type</th>
+                        <th>Risk Score</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Network data will be dynamically inserted here -->
+                </tbody>
+            </table>
+        </section>
+        <section id="alerts">
+            <h2>Alerts</h2>
+            <div id="alert-messages">
+                <!-- Alert messages will be dynamically inserted here -->
+            </div>
+        </section>
+    </main>
+    <footer>
+        <p>&copy; 2023 AI-Based Fake WiFi Access Point Detector</p>
+    </footer>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>
